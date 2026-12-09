@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ナンバープレート Make 10 | 10パズル</title>
+  <meta name="description" content="車のナンバープレートの4桁の数字と＋－×÷を使って10を作るパズルゲーム" />
+  <style>
+    :root {
+      --bg-grad-1: #0f172a;
+      --bg-grad-2: #1e293b;
+      --card-bg: rgba(30, 41, 59, 0.85);
+      --card-border: rgba(148, 163, 184, 0.2);
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --plate-bg: #f8fafc;
+      --plate-border: #cbd5e1;
+      --plate-green: #064e3b;
+      --plate-green-light: #047857;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --info: #3b82f6;
+      --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      background: radial-gradient(circle at top, var(--bg-grad-2) 0%, var(--bg-grad-1) 100%);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 14px 28px;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: var(--plate-bg);
+      color: var(--plate-green);
+      font-weight: 900;
+      font-size: 13px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 2px solid var(--plate-green);
+      letter-spacing: 0.05em;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.1s, background 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Mode Switcher */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mode-tab.active {
+      background: var(--accent);
+      color: #022c22;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+
+    /* Stats / Controls Bar */
+    .sub-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+    }
+
+    .stats-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    .stat-val {
+      font-size: 15px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-val.highlight {
+      color: #34d399;
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    select.region-select,
+    select.diff-select {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Japanese License Plate */
+    .plate-wrapper {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+    }
+
+    .license-plate {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      aspect-ratio: 2 / 1;
+      background: linear-gradient(160deg, #ffffff 0%, #f1f5f9 75%, #e2e8f0 100%);
+      border-radius: 14px;
+      border: 3px solid #cbd5e1;
+      box-shadow:
+        0 0 0 2px #94a3b8,
+        0 18px 30px -8px rgba(0, 0, 0, 0.55),
+        inset 0 2px 4px rgba(255, 255, 255, 0.9);
+      color: var(--plate-green);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 18px 14px;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s;
+    }
+
+    .license-plate.shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    .license-plate.pop {
+      animation: pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow:
+        0 0 0 3px #10b981,
+        0 0 30px rgba(16, 185, 129, 0.6);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-1deg); }
+      40% { transform: translateX(8px) rotate(1deg); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    /* Bolts & Seal */
+    .bolt {
+      position: absolute;
+      top: 12px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #e2e8f0, #94a3b8);
+      border: 1px solid #64748b;
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.8), 0 1px 2px rgba(0,0,0,0.25);
+    }
+
+    .bolt.left {
+      left: 44px;
+      width: 20px;
+      height: 20px;
+      top: 10px;
+      background: radial-gradient(circle at 35% 35%, #cbd5e1, #64748b);
+    }
+
+    .bolt.right {
+      right: 48px;
+    }
+
+    .plate-top {
+      display: flex;
+      justify-content: center;
+      align-items: baseline;
+      gap: 10px;
+      margin-top: 2px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+    }
+
+    .plate-region {
+      font-size: clamp(19px, 5vw, 24px);
+    }
+
+    .plate-class {
+      font-size: clamp(18px, 4.8vw, 23px);
+      font-family: "Arial Rounded MT Bold", "Hiragino Kaku Gothic ProN", sans-serif;
+    }
+
+    .plate-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+      margin-bottom: 2px;
+    }
+
+    .plate-kana {
+      font-size: clamp(24px, 6.5vw, 32px);
+      font-weight: 900;
+      width: 36px;
+      text-align: center;
+      line-height: 1;
+    }
+
+    .plate-digits {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(4px, 1.5vw, 8px);
+      font-size: clamp(46px, 13vw, 64px);
+      font-weight: 900;
+      line-height: 1;
+      font-family: "DIN Alternate", "Arial Black", "Hiragino Kaku Gothic ProN", sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    .plate-hyphen {
+      font-size: clamp(28px, 8vw, 38px);
+      margin: 0 1px;
+      transform: translateY(-2px);
+    }
+
+    .plate-digit-char {
+      display: inline-block;
+      min-width: 0.62em;
+      text-align: center;
+      transition: opacity 0.15s, transform 0.15s;
+    }
+
+    .plate-digit-char.used {
+      opacity: 0.25;
+      transform: scale(0.92);
+    }
+
+    /* Solo Input & Keypad Area */
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .formula-display {
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 10px 14px;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .formula-text {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #f8fafc;
+      word-break: break-all;
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .formula-placeholder {
+      color: #64748b;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    .formula-preview {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-sub);
+      white-space: nowrap;
+      padding-left: 8px;
+      border-left: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .formula-preview.is-ten {
+      color: #34d399;
+    }
+
+    /* Digit Tiles */
+    .digit-tiles {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .digit-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+      color: var(--plate-green);
+      border: 2px solid #94a3b8;
+      border-radius: 12px;
+      padding: 12px 0;
+      font-size: 26px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #64748b;
+      transition: transform 0.08s, box-shadow 0.08s, opacity 0.15s;
+    }
+
+    .digit-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #64748b;
+    }
+
+    .digit-btn:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #475569;
+    }
+
+    /* Operator Keys */
+    .op-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+    }
+
+    .op-btn {
+      background: rgba(51, 65, 85, 0.95);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 11px;
+      padding: 12px 0;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #0f172a;
+      transition: transform 0.08s, background 0.15s;
+    }
+
+    .op-btn:hover {
+      background: rgba(71, 85, 105, 1);
+    }
+
+    .op-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0f172a;
+    }
+
+    /* Action Row */
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.6fr;
+      gap: 8px;
+    }
+
+    .act-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 8px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s, filter 0.15s;
+    }
+
+    .act-btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-clear {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-bs {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .btn-submit {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #022c22;
+      font-size: 16px;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+    }
+
+    /* Helper Buttons */
+    .helper-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .helper-btn {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .helper-btn:hover {
+      background: rgba(30, 41, 59, 1);
+    }
+
+    /* Feedback Banner */
+    .feedback-box {
+      min-height: 44px;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--card-border);
+      color: var(--text-sub);
+    }
+
+    .feedback-box.success {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+
+    .feedback-box.error {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    .feedback-box.info {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: rgba(59, 130, 246, 0.5);
+      color: #93c5fd;
+    }
+
+    .next-inline-btn {
+      background: #10b981;
+      color: #022c22;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Drive Party Mode */
+    .party-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .party-big-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 15px 12px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s;
+    }
+
+    .party-big-btn:active {
+      transform: scale(0.97);
+    }
+
+    .party-next {
+      grid-column: span 2;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #022c22;
+      font-size: 17px;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
+    }
+
+    .party-hint {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+
+    .party-ans {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .player-card {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .player-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .player-score {
+      font-size: 28px;
+      font-weight: 900;
+      color: #f8fafc;
+      line-height: 1;
+    }
+
+    .player-btns {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .p-btn {
+      flex: 1;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 0;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .p-plus {
+      background: rgba(16, 185, 129, 0.25);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .p-minus {
+      background: rgba(148, 163, 184, 0.15);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .solution-box {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #e2e8f0;
+      min-height: 52px;
+    }
+
+    .solution-formula {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 8px;
+      margin: 3px 4px 3px 0;
+      font-size: 15px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-card {
+      background: #1e293b;
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      max-width: 440px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-card h2 {
+      margin: 0;
+      font-size: 18px;
+      color: #34d399;
+    }
+
+    .modal-card p, .modal-card li {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+
+    .modal-card ul {
+      padding-left: 18px;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .modal-close {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #022c22;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header>
+      <div class="brand">
+        <span class="brand-badge">10パズル</span>
+        <h1>ナンバー Make 10</h1>
+      </div>
+      <div class="header-actions">
+        <button id="soundToggleBtn" class="icon-btn" title="効果音切替" aria-label="効果音切替">🔊</button>
+        <button id="helpOpenBtn" class="icon-btn" aria-label="ルール説明">？ ルール</button>
+      </div>
+    </header>
+
+    <!-- Mode Switcher -->
+    <nav class="mode-tabs" aria-label="ゲームモード切替">
+      <button id="tabSolo" class="mode-tab active" data-mode="solo">🎯 ソロアタック</button>
+      <button id="tabParty" class="mode-tab" data-mode="party">🚗 ドライブお題モード</button>
+    </nav>
+
+    <!-- Status & Settings Bar -->
+    <section class="sub-bar">
+      <div class="stats-group" id="soloStats">
+        <div class="stat-item">
+          <span class="stat-label">SCORE</span>
+          <span class="stat-val highlight" id="scoreVal">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">COMBO</span>
+          <span class="stat-val" id="comboVal">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">BEST</span>
+          <span class="stat-val" id="bestVal">0</span>
+        </div>
+      </div>
+
+      <div class="stats-group hidden" id="partyStats">
+        <div class="stat-item">
+          <span class="stat-label">出題数</span>
+          <span class="stat-val highlight" id="partyCountVal">1</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">遊び方</span>
+          <span class="stat-val" style="font-size:12px;">口頭で早押し勝負！</span>
+        </div>
+      </div>
+
+      <div class="controls-group">
+        <select id="diffSelect" class="diff-select" aria-label="難易度">
+          <option value="normal">標準（整数メイン）</option>
+          <option value="all">全パターン（分数あり）</option>
+        </select>
+        <select id="regionSelect" class="region-select" aria-label="地域名">
+          <option value="RANDOM">地域: ランダム</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Japanese License Plate -->
+    <section class="plate-wrapper" aria-label="ナンバープレート">
+      <div class="license-plate" id="licensePlate">
+        <span class="bolt left" aria-hidden="true"></span>
+        <span class="bolt right" aria-hidden="true"></span>
+        <div class="plate-top">
+          <span class="plate-region" id="plateRegion">名古屋</span>
+          <span class="plate-class" id="plateClass">300</span>
+        </div>
+        <div class="plate-bottom">
+          <span class="plate-kana" id="plateKana">あ</span>
+          <div class="plate-digits" id="plateDigitsDisplay">
+            <span class="plate-digit-char" data-idx="0">1</span>
+            <span class="plate-digit-char" data-idx="1">2</span>
+            <span class="plate-hyphen">-</span>
+            <span class="plate-digit-char" data-idx="2">3</span>
+            <span class="plate-digit-char" data-idx="3">4</span>
+          </div>
+          <span style="width:24px;" aria-hidden="true"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOLO MODE PANEL -->
+    <main class="panel" id="soloPanel">
+      <div class="formula-display">
+        <div class="formula-text" id="formulaText">
+          <span class="formula-placeholder">数字と記号をタップして 10 を作ろう</span>
+        </div>
+        <div class="formula-preview" id="formulaPreview">= ?</div>
+      </div>
+
+      <div class="digit-tiles" id="digitTiles">
+        <button class="digit-btn" data-slot="0">1</button>
+        <button class="digit-btn" data-slot="1">2</button>
+        <button class="digit-btn" data-slot="2">3</button>
+        <button class="digit-btn" data-slot="3">4</button>
+      </div>
+
+      <div class="op-grid">
+        <button class="op-btn" data-op="+">＋</button>
+        <button class="op-btn" data-op="-">－</button>
+        <button class="op-btn" data-op="*">×</button>
+        <button class="op-btn" data-op="/">÷</button>
+        <button class="op-btn" data-op="(">(</button>
+        <button class="op-btn" data-op=")">)</button>
+      </div>
+
+      <div class="action-grid">
+        <button class="act-btn btn-clear" id="clearBtn">クリア</button>
+        <button class="act-btn btn-bs" id="bsBtn">1文字消す</button>
+        <button class="act-btn btn-submit" id="submitBtn">判定する！</button>
+      </div>
+
+      <div class="feedback-box" id="feedbackBox">
+        <span id="feedbackText">4つの数字を1回ずつ使って 10 にしよう！</span>
+      </div>
+
+      <div class="helper-grid">
+        <button class="helper-btn" id="hintBtn">💡 ヒント</button>
+        <button class="helper-btn" id="answerBtn">👀 答えを見る</button>
+        <button class="helper-btn" id="skipBtn">⏭ 次のナンバー</button>
+      </div>
+    </main>
+
+    <!-- PARTY / DRIVE MODE PANEL -->
+    <section class="panel hidden" id="partyPanel">
+      <div class="solution-box" id="partySolutionBox">
+        みんなでプレートの4桁を見て、最初に「<strong>10</strong>」になる計算式を言えた人の勝ち！
+      </div>
+
+      <div class="party-controls">
+        <button class="party-big-btn party-hint" id="partyHintBtn">💡 ヒントを見る</button>
+        <button class="party-big-btn party-ans" id="partyAnsBtn">👀 答えを表示</button>
+        <button class="party-big-btn party-next" id="partyNextBtn">🚗 次のナンバーを出す</button>
+      </div>
+
+      <div class="scoreboard">
+        <div class="player-card">
+          <span class="player-name">プレイヤー 1</span>
+          <span class="player-score" id="p1Score">0</span>
+          <div class="player-btns">
+            <button class="p-btn p-minus" data-player="1" data-delta="-1">-1</button>
+            <button class="p-btn p-plus" data-player="1" data-delta="1">+1 点</button>
+          </div>
+        </div>
+        <div class="player-card">
+          <span class="player-name">プレイヤー 2</span>
+          <span class="player-score" id="p2Score">0</span>
+          <div class="player-btns">
+            <button class="p-btn p-minus" data-player="2" data-delta="-1">-1</button>
+            <button class="p-btn p-plus" data-player="2" data-delta="1">+1 点</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Rule Modal -->
+  <div class="modal-backdrop hidden" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h2 id="modalTitle">🚗 ナンバープレート Make 10 のルール</h2>
+      <ul>
+        <li>車のナンバープレートに書かれた<strong>4つの数字をすべて1回ずつ</strong>使います（順番の入れ替えはOK）。</li>
+        <li><strong>＋・－・×・÷</strong> とカッコ <strong>( )</strong> を使って、計算結果が <strong>10</strong> になればクリア！</li>
+        <li>数字をつなげて2桁にする（例：1と2で「12」）のはNGです。</li>
+        <li>出題されるナンバーは、<strong>必ず10を作れる組み合わせ</strong>だけが選ばれます。</li>
+        <li>PCではキーボード（数字キー・<code>+ - * / ( )</code>・<code>Enter</code>・<code>Backspace</code>）でも操作できます。</li>
+      </ul>
+      <button class="modal-close" id="helpCloseBtn">わかった！</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // --- Constants & Data ---
+      const REGIONS = [
+        "名古屋", "豊田", "三河", "尾張小牧", "一宮", "春日井", "岡崎",
+        "品川", "練馬", "足立", "世田谷", "横浜", "川崎", "湘南", "多摩",
+        "大宮", "所沢", "千葉", "習志野", "柏",
+        "なにわ", "大阪", "神戸", "京都", "奈良",
+        "札幌", "仙台", "金沢", "静岡", "浜松", "広島", "福岡", "沖縄"
+      ];
+
+      const HIRAGANAS = [
+        "あ", "い", "う", "え", "か", "き", "く", "け", "こ",
+        "さ", "す", "せ", "そ", "た", "ち", "つ", "て", "と",
+        "な", "に", "ぬ", "ね", "の", "は", "ひ", "ふ", "ほ",
+        "ま", "み", "む", "め", "も", "や", "ゆ", "よ", "ら", "り", "る", "ろ", "わ"
+      ];
+
+      const OPS = ["+", "-", "*", "/"];
+      const OP_SYMBOL = { "+": "＋", "-": "－", "*": "×", "/": "÷" };
+      const EPS = 1e-9;
+
+      // --- State ---
+      const state = {
+        mode: "solo", // "solo" | "party"
+        difficulty: "normal", // "normal" | "all"
+        selectedRegion: "RANDOM",
+        digits: [1, 2, 3, 4],
+        solutions: [], // Array of { expr: string, needsFraction: boolean }
+        tokens: [], // Array of { type: 'digit'|'op', value: number|string, slot?: number }
+        score: 0,
+        combo: 0,
+        best: Number(localStorage.getItem("make10_best") || 0),
+        questionStartTime: Date.now(),
+        solvedCurrent: false,
+        usedHintOrAnswer: false,
+        partyCount: 1,
+        p1Score: 0,
+        p2Score: 0,
+        soundEnabled: true
+      };
+
+      // --- Web Audio API Sound Effects (Zero external files) ---
+      let audioCtx = null;
+      function playTone(type) {
+        if (!state.soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (type === "tap") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(520, now);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            osc.start(now);
+            osc.stop(now + 0.06);
+          } else if (type === "success") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.09);
+            osc.frequency.setValueAtTime(783.99, now + 0.18);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+            osc.start(now);
+            osc.stop(now + 0.38);
+          } else if (type === "error") {
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(190, now);
+            osc.frequency.linearRampToValueAtTime(140, now + 0.2);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.start(now);
+            osc.stop(now + 0.22);
+          }
+        } catch (_) {
+          // Ignore audio errors on restricted devices
+        }
+      }
+
+      // --- Mathematical Make 10 Solver ---
+      function getPermutations(arr) {
+        const results = [];
+        const used = Array(arr.length).fill(false);
+        const path = [];
+        function backtrack() {
+          if (path.length === arr.length) {
+            results.push([...path]);
+            return;
+          }
+          const seen = new Set();
+          for (let i = 0; i < arr.length; i++) {
+            if (used[i] || seen.has(arr[i])) continue;
+            seen.add(arr[i]);
+            used[i] = true;
+            path.push(arr[i]);
+            backtrack();
+            path.pop();
+            used[i] = false;
+          }
+        }
+        backtrack();
+        return results;
+      }
+
+      function applyOp(a, b, op) {
+        switch (op) {
+          case "+": return a + b;
+          case "-": return a - b;
+          case "*": return a * b;
+          case "/": return Math.abs(b) < EPS ? NaN : a / b;
+          default: return NaN;
+        }
+      }
+
+      function isNonInteger(val) {
+        return Number.isFinite(val) && Math.abs(val - Math.round(val)) > EPS;
+      }
+
+      function solveMake10(digits) {
+        const perms = getPermutations(digits);
+        const foundMap = new Map();
+
+        for (const [a, b, c, d] of perms) {
+          for (const op1 of OPS) {
+            for (const op2 of OPS) {
+              for (const op3 of OPS) {
+                const s1 = OP_SYMBOL[op1];
+                const s2 = OP_SYMBOL[op2];
+                const s3 = OP_SYMBOL[op3];
+
+                // Tree 1: ((a op1 b) op2 c) op3 d
+                const t1_1 = applyOp(a, b, op1);
+                const t1_2 = applyOp(t1_1, c, op2);
+                const t1_3 = applyOp(t1_2, d, op3);
+                if (Math.abs(t1_3 - 10) < EPS) {
+                  const needsFrac = isNonInteger(t1_1) || isNonInteger(t1_2);
+                  const expr = formatTree1(a, b, c, d, op1, op2, op3, s1, s2, s3);
+                  if (!foundMap.has(expr)) foundMap.set(expr, { expr, needsFraction: needsFrac });
+                }
+
+                // Tree 2: (a op1 (b op2 c)) op3 d
+                const t2_1 = applyOp(b, c, op2);
+                const t2_2 = applyOp(a, t2_1, op1);
+                const t2_3 = applyOp(t2_2, d, op3);
+                if (Math.abs(t2_3 - 10) < EPS) {
+                  const needsFrac = isNonInteger(t2_1) || isNonInteger(t2_2);
+                  const expr = formatTree2(a, b, c, d, op1, op2, op3, s1, s2, s3);
+                  if (!foundMap.has(expr)) foundMap.set(expr, { expr, needsFraction: needsFrac });
+                }
+
+                // Tree 3: (a op1 b) op2 (c op3 d)
+                const t3_1 = applyOp(a, b, op1);
+                const t3_2 = applyOp(c, d, op3);
+                const t3_3 = applyOp(t3_1, t3_2, op2);
+                if (Math.abs(t3_3 - 10) < EPS) {
+                  const needsFrac = isNonInteger(t3_1) || isNonInteger(t3_2);
+                  const expr = formatTree3(a, b, c, d, op1, op2, op3, s1, s2, s3);
+                  if (!foundMap.has(expr)) foundMap.set(expr, { expr, needsFraction: needsFrac });
+                }
+
+                // Tree 4: a op1 ((b op2 c) op3 d)
+                const t4_1 = applyOp(b, c, op2);
+                const t4_2 = applyOp(t4_1, d, op3);
+                const t4_3 = applyOp(a, t4_2, op1);
+                if (Math.abs(t4_3 - 10) < EPS) {
+                  const needsFrac = isNonInteger(t4_1) || isNonInteger(t4_2);
+                  const expr = formatTree4(a, b, c, d, op1, op2, op3, s1, s2, s3);
+                  if (!foundMap.has(expr)) foundMap.set(expr, { expr, needsFraction: needsFrac });
+                }
+
+                // Tree 5: a op1 (b op2 (c op3 d))
+                const t5_1 = applyOp(c, d, op3);
+                const t5_2 = applyOp(b, t5_1, op2);
+                const t5_3 = applyOp(a, t5_2, op1);
+                if (Math.abs(t5_3 - 10) < EPS) {
+                  const needsFrac = isNonInteger(t5_1) || isNonInteger(t5_2);
+                  const expr = formatTree5(a, b, c, d, op1, op2, op3, s1, s2, s3);
+                  if (!foundMap.has(expr)) foundMap.set(expr, { expr, needsFraction: needsFrac });
+                }
+              }
+            }
+          }
+        }
+
+        const list = Array.from(foundMap.values());
+        // Sort integer-only solutions first for readability
+        list.sort((x, y) => Number(x.needsFraction) - Number(y.needsFraction));
+        return list;
+      }
+
+      function prec(op) {
+        return (op === "*" || op === "/") ? 2 : 1;
+      }
+
+      function formatTree1(a, b, c, d, op1, op2, op3, s1, s2, s3) {
+        let left = `${a} ${s1} ${b}`;
+        if (prec(op1) < prec(op2)) left = `(${left})`;
+        let mid = `${left} ${s2} ${c}`;
+        if (prec(op2) < prec(op3)) mid = `(${mid})`;
+        return `${mid} ${s3} ${d}`;
+      }
+
+      function formatTree2(a, b, c, d, op1, op2, op3, s1, s2, s3) {
+        let inner = `${b} ${s2} ${c}`;
+        if (prec(op2) < prec(op1) || (op1 === "-" && prec(op2) === 1) || (op1 === "/" && prec(op2) === 2)) {
+          inner = `(${inner})`;
+        }
+        let mid = `${a} ${s1} ${inner}`;
+        if (prec(op1) < prec(op3)) mid = `(${mid})`;
+        return `${mid} ${s3} ${d}`;
+      }
+
+      function formatTree3(a, b, c, d, op1, op2, op3, s1, s2, s3) {
+        let left = `${a} ${s1} ${b}`;
+        if (prec(op1) < prec(op2)) left = `(${left})`;
+        let right = `${c} ${s3} ${d}`;
+        if (prec(op3) < prec(op2) || (op2 === "-" && prec(op3) === 1) || (op2 === "/" && prec(op3) === 2)) {
+          right = `(${right})`;
+        }
+        return `${left} ${s2} ${right}`;
+      }
+
+      function formatTree4(a, b, c, d, op1, op2, op3, s1, s2, s3) {
+        let inner = `${b} ${s2} ${c}`;
+        if (prec(op2) < prec(op3)) inner = `(${inner})`;
+        let right = `${inner} ${s3} ${d}`;
+        if (prec(op3) < prec(op1) || (op1 === "-" && prec(op3) === 1) || (op1 === "/" && prec(op3) === 2)) {
+          right = `(${right})`;
+        }
+        return `${a} ${s1} ${right}`;
+      }
+
+      function formatTree5(a, b, c, d, op1, op2, op3, s1, s2, s3) {
+        let inner = `${c} ${s3} ${d}`;
+        if (prec(op3) < prec(op2) || (op2 === "-" && prec(op3) === 1) || (op2 === "/" && prec(op3) === 2)) {
+          inner = `(${inner})`;
+        }
+        let right = `${b} ${s2} ${inner}`;
+        if (prec(op2) < prec(op1) || (op1 === "-" && prec(op2) === 1) || (op1 === "/" && prec(op2) === 2)) {
+          right = `(${right})`;
+        }
+        return `${a} ${s1} ${right}`;
+      }
+
+      // --- Safe Recursive-Descent Expression Evaluator ---
+      function evaluateTokens(tokens) {
+        if (!tokens || tokens.length === 0) return { ok: false, error: "式を入力してください" };
+
+        // Disallow adjacent digits (e.g. forming 2-digit numbers)
+        for (let i = 0; i < tokens.length - 1; i++) {
+          if (tokens[i].type === "digit" && tokens[i + 1].type === "digit") {
+            return { ok: false, error: "数字を2桁にくっつけることはできません" };
+          }
+        }
+
+        let pos = 0;
+
+        function parseExpression() {
+          let val = parseTerm();
+          if (Number.isNaN(val)) return NaN;
+          while (pos < tokens.length && tokens[pos].type === "op" && (tokens[pos].value === "+" || tokens[pos].value === "-")) {
+            const op = tokens[pos].value;
+            pos++;
+            const right = parseTerm();
+            if (Number.isNaN(right)) return NaN;
+            val = op === "+" ? val + right : val - right;
+          }
+          return val;
+        }
+
+        function parseTerm() {
+          let val = parseFactor();
+          if (Number.isNaN(val)) return NaN;
+          while (pos < tokens.length && tokens[pos].type === "op" && (tokens[pos].value === "*" || tokens[pos].value === "/")) {
+            const op = tokens[pos].value;
+            pos++;
+            const right = parseFactor();
+            if (Number.isNaN(right)) return NaN;
+            if (op === "/") {
+              if (Math.abs(right) < EPS) return NaN;
+              val = val / right;
+            } else {
+              val = val * right;
+            }
+          }
+          return val;
+        }
+
+        function parseFactor() {
+          if (pos >= tokens.length) return NaN;
+          const tok = tokens[pos];
+
+          if (tok.type === "digit") {
+            pos++;
+            return tok.value;
+          }
+
+          if (tok.type === "op" && tok.value === "(") {
+            pos++;
+            const val = parseExpression();
+            if (Number.isNaN(val)) return NaN;
+            if (pos >= tokens.length || tokens[pos].type !== "op" || tokens[pos].value !== ")") {
+              return NaN;
+            }
+            pos++;
+            return val;
+          }
+
+          return NaN;
+        }
+
+        const result = parseExpression();
+        if (Number.isNaN(result) || pos !== tokens.length) {
+          return { ok: false, error: "計算式の形が正しくありません" };
+        }
+        return { ok: true, value: result };
+      }
+
+      // --- Plate Generator ---
+      function generateSolvablePlate() {
+        let digits = [1, 2, 3, 4];
+        let solutions = [];
+        let attempts = 0;
+
+        while (attempts < 500) {
+          attempts++;
+          digits = [
+            Math.floor(Math.random() * 10),
+            Math.floor(Math.random() * 10),
+            Math.floor(Math.random() * 10),
+            Math.floor(Math.random() * 10)
+          ];
+          // Avoid 0000
+          if (digits.every(d => d === 0)) continue;
+
+          solutions = solveMake10(digits);
+          if (solutions.length === 0) continue;
+
+          if (state.difficulty === "normal") {
+            const intSols = solutions.filter(s => !s.needsFraction);
+            if (intSols.length === 0) continue;
+          }
+          break;
+        }
+
+        state.digits = digits;
+        state.solutions = solutions;
+        state.tokens = [];
+        state.solvedCurrent = false;
+        state.usedHintOrAnswer = false;
+        state.questionStartTime = Date.now();
+
+        updatePlateAppearance();
+        renderAll();
+      }
+
+      function updatePlateAppearance() {
+        const regionEl = document.getElementById("plateRegion");
+        const classEl = document.getElementById("plateClass");
+        const kanaEl = document.getElementById("plateKana");
+
+        const region = state.selectedRegion === "RANDOM"
+          ? REGIONS[Math.floor(Math.random() * REGIONS.length)]
+          : state.selectedRegion;
+
+        const classPrefixes = ["300", "330", "500", "530", "301", "502", "358"];
+        const classNum = classPrefixes[Math.floor(Math.random() * classPrefixes.length)];
+        const kana = HIRAGANAS[Math.floor(Math.random() * HIRAGANAS.length)];
+
+        regionEl.textContent = region;
+        classEl.textContent = classNum;
+        kanaEl.textContent = kana;
+      }
+
+      // --- UI Rendering ---
+      function renderAll() {
+        // Plate digits & used state
+        const usedSlots = new Set(state.tokens.filter(t => t.type === "digit").map(t => t.slot));
+        const plateChars = document.querySelectorAll(".plate-digit-char");
+        plateChars.forEach((el, idx) => {
+          el.textContent = state.digits[idx];
+          el.classList.toggle("used", usedSlots.has(idx));
+        });
+
+        // Solo Digit Buttons
+        const digitBtns = document.querySelectorAll(".digit-btn");
+        digitBtns.forEach((btn, idx) => {
+          btn.textContent = state.digits[idx];
+          btn.disabled = usedSlots.has(idx);
+        });
+
+        // Formula Display
+        const formulaText = document.getElementById("formulaText");
+        const formulaPreview = document.getElementById("formulaPreview");
+
+        if (state.tokens.length === 0) {
+          formulaText.innerHTML = `<span class="formula-placeholder">数字と記号をタップして 10 を作ろう</span>`;
+          formulaPreview.textContent = "= ?";
+          formulaPreview.classList.remove("is-ten");
+        } else {
+          formulaText.textContent = state.tokens.map(t =>
+            t.type === "digit" ? String(t.value) : (OP_SYMBOL[t.value] || t.value)
+          ).join(" ");
+
+          const evalRes = evaluateTokens(state.tokens);
+          if (evalRes.ok) {
+            const rounded = Math.round(evalRes.value * 1000) / 1000;
+            formulaPreview.textContent = `= ${rounded}`;
+            formulaPreview.classList.toggle("is-ten", Math.abs(evalRes.value - 10) < EPS && usedSlots.size === 4);
+          } else {
+            formulaPreview.textContent = "= ...";
+            formulaPreview.classList.remove("is-ten");
+          }
+        }
+
+        // Stats
+        document.getElementById("scoreVal").textContent = state.score;
+        document.getElementById("comboVal").textContent = state.combo;
+        document.getElementById("bestVal").textContent = state.best;
+        document.getElementById("partyCountVal").textContent = state.partyCount;
+        document.getElementById("p1Score").textContent = state.p1Score;
+        document.getElementById("p2Score").textContent = state.p2Score;
+      }
+
+      function setFeedback(type, message, showNextBtn = false) {
+        const box = document.getElementById("feedbackBox");
+        box.className = "feedback-box" + (type ? ` ${type}` : "");
+        box.innerHTML = "";
+        const span = document.createElement("span");
+        span.innerHTML = message;
+        box.appendChild(span);
+
+        if (showNextBtn) {
+          const btn = document.createElement("button");
+          btn.className = "next-inline-btn";
+          btn.textContent = "次のナンバー ➔";
+          btn.addEventListener("click", () => {
+            playTone("tap");
+            nextQuestion();
+          });
+          box.appendChild(btn);
+        }
+      }
+
+      function triggerPlateAnim(animClass) {
+        const plate = document.getElementById("licensePlate");
+        plate.classList.remove("shake", "pop");
+        void plate.offsetWidth;
+        plate.classList.add(animClass);
+      }
+
+      // --- Actions ---
+      function addDigitSlot(slot) {
+        if (state.solvedCurrent) return;
+        const usedSlots = new Set(state.tokens.filter(t => t.type === "digit").map(t => t.slot));
+        if (usedSlots.has(slot)) return;
+
+        // Prevent placing digit right after digit or ')'
+        const last = state.tokens[state.tokens.length - 1];
+        if (last && (last.type === "digit" || (last.type === "op" && last.value === ")"))) {
+          playTone("error");
+          setFeedback("error", "数字の前には ＋ － × ÷ か ( を入れてね");
+          return;
+        }
+
+        playTone("tap");
+        state.tokens.push({ type: "digit", value: state.digits[slot], slot });
+        renderAll();
+      }
+
+      function addOperator(op) {
+        if (state.solvedCurrent) return;
+        playTone("tap");
+        state.tokens.push({ type: "op", value: op });
+        renderAll();
+      }
+
+      function backspaceToken() {
+        if (state.solvedCurrent || state.tokens.length === 0) return;
+        playTone("tap");
+        state.tokens.pop();
+        renderAll();
+      }
+
+      function clearTokens() {
+        if (state.solvedCurrent) return;
+        playTone("tap");
+        state.tokens = [];
+        setFeedback("", "4つの数字を1回ずつ使って 10 にしよう！");
+        renderAll();
+      }
+
+      function checkAnswer() {
+        if (state.solvedCurrent) {
+          nextQuestion();
+          return;
+        }
+
+        const usedDigits = state.tokens.filter(t => t.type === "digit");
+        if (usedDigits.length < 4) {
+          playTone("error");
+          triggerPlateAnim("shake");
+          setFeedback("error", `あと ${4 - usedDigits.length} 個の数字を使ってね！`);
+          return;
+        }
+
+        const evalRes = evaluateTokens(state.tokens);
+        if (!evalRes.ok) {
+          playTone("error");
+          triggerPlateAnim("shake");
+          setFeedback("error", evalRes.error);
+          return;
+        }
+
+        if (Math.abs(evalRes.value - 10) < EPS) {
+          playTone("success");
+          triggerPlateAnim("pop");
+          state.solvedCurrent = true;
+
+          if (!state.usedHintOrAnswer) {
+            const elapsedSec = (Date.now() - state.questionStartTime) / 1000;
+            const speedBonus = Math.max(0, Math.round(50 - elapsedSec * 2));
+            const gained = 100 + state.combo * 20 + speedBonus;
+            state.score += gained;
+            state.combo += 1;
+            if (state.score > state.best) {
+              state.best = state.score;
+              localStorage.setItem("make10_best", String(state.best));
+            }
+            setFeedback("success", `🎉 正解！ +${gained}点（${state.combo}連続）`, true);
+          } else {
+            setFeedback("success", "🎉 正解！（ヒント/答え使用のためスコア加算なし）", true);
+          }
+          renderAll();
+        } else {
+          playTone("error");
+          triggerPlateAnim("shake");
+          state.combo = 0;
+          const rounded = Math.round(evalRes.value * 1000) / 1000;
+          setFeedback("error", `惜しい！ 計算結果は「${rounded}」でした`);
+          renderAll();
+        }
+      }
+
+      function getHintText() {
+        const sample = state.solutions[0];
+        if (!sample) return "さまざまな組み合わせを試してみよう！";
+        const parts = sample.expr.split(" ");
+        const firstStep = parts.slice(0, 3).join(" ");
+        const fracNote = sample.needsFraction ? "（※途中で分数を使うパターンあり）" : "";
+        return `ヒント：まずは「<strong>${firstStep}</strong>」あたりから組み立ててみよう！ ${fracNote}`;
+      }
+
+      function getAnswerHtml(limit = 3) {
+        const list = state.solutions.slice(0, limit);
+        if (list.length === 0) return "解答が見つかりませんでした。";
+        const badges = list.map(s => `<span class="solution-formula">${s.expr} = 10</span>`).join("");
+        return `<div>解答例（全${state.solutions.length}通り）：</div><div>${badges}</div>`;
+      }
+
+      function nextQuestion() {
+        if (state.mode === "party") {
+          state.partyCount += 1;
+          document.getElementById("partySolutionBox").innerHTML =
+            "みんなでプレートの4桁を見て、最初に「<strong>10</strong>」になる計算式を言えた人の勝ち！";
+        } else {
+          setFeedback("", "4つの数字を1回ずつ使って 10 にしよう！");
+        }
+        generateSolvablePlate();
+      }
+
+      // --- Event Bindings ---
+      function init() {
+        // Populate regions
+        const regionSelect = document.getElementById("regionSelect");
+        REGIONS.forEach(r => {
+          const opt = document.createElement("option");
+          opt.value = r;
+          opt.textContent = `地域: ${r}`;
+          regionSelect.appendChild(opt);
+        });
+
+        regionSelect.addEventListener("change", (e) => {
+          state.selectedRegion = e.target.value;
+          updatePlateAppearance();
+        });
+
+        document.getElementById("diffSelect").addEventListener("change", (e) => {
+          state.difficulty = e.target.value;
+          nextQuestion();
+        });
+
+        // Mode Tabs
+        document.querySelectorAll(".mode-tab").forEach(tab => {
+          tab.addEventListener("click", () => {
+            playTone("tap");
+            const mode = tab.dataset.mode;
+            state.mode = mode;
+
+            document.querySelectorAll(".mode-tab").forEach(t => t.classList.toggle("active", t === tab));
+            document.getElementById("soloPanel").classList.toggle("hidden", mode !== "solo");
+            document.getElementById("soloStats").classList.toggle("hidden", mode !== "solo");
+            document.getElementById("partyPanel").classList.toggle("hidden", mode !== "party");
+            document.getElementById("partyStats").classList.toggle("hidden", mode !== "party");
+
+            nextQuestion();
+          });
+        });
+
+        // Solo Digit Tiles
+        document.querySelectorAll(".digit-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            addDigitSlot(Number(btn.dataset.slot));
+          });
+        });
+
+        // Solo Operator Keys
+        document.querySelectorAll(".op-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            addOperator(btn.dataset.op);
+          });
+        });
+
+        document.getElementById("clearBtn").addEventListener("click", clearTokens);
+        document.getElementById("bsBtn").addEventListener("click", backspaceToken);
+        document.getElementById("submitBtn").addEventListener("click", checkAnswer);
+
+        document.getElementById("hintBtn").addEventListener("click", () => {
+          playTone("tap");
+          state.usedHintOrAnswer = true;
+          setFeedback("info", getHintText());
+        });
+
+        document.getElementById("answerBtn").addEventListener("click", () => {
+          playTone("tap");
+          state.usedHintOrAnswer = true;
+          state.combo = 0;
+          renderAll();
+          setFeedback("info", getAnswerHtml(2), true);
+        });
+
+        document.getElementById("skipBtn").addEventListener("click", () => {
+          playTone("tap");
+          state.combo = 0;
+          nextQuestion();
+        });
+
+        // Party Mode Buttons
+        document.getElementById("partyHintBtn").addEventListener("click", () => {
+          playTone("tap");
+          document.getElementById("partySolutionBox").innerHTML = getHintText();
+        });
+
+        document.getElementById("partyAnsBtn").addEventListener("click", () => {
+          playTone("tap");
+          document.getElementById("partySolutionBox").innerHTML = getAnswerHtml(4);
+        });
+
+        document.getElementById("partyNextBtn").addEventListener("click", () => {
+          playTone("success");
+          triggerPlateAnim("pop");
+          nextQuestion();
+        });
+
+        document.querySelectorAll(".p-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            playTone("tap");
+            const player = btn.dataset.player;
+            const delta = Number(btn.dataset.delta);
+            if (player === "1") {
+              state.p1Score = Math.max(0, state.p1Score + delta);
+            } else {
+              state.p2Score = Math.max(0, state.p2Score + delta);
+            }
+            renderAll();
+          });
+        });
+
+        // Sound & Help Modal
+        const soundBtn = document.getElementById("soundToggleBtn");
+        soundBtn.addEventListener("click", () => {
+          state.soundEnabled = !state.soundEnabled;
+          soundBtn.textContent = state.soundEnabled ? "🔊" : "🔇";
+          if (state.soundEnabled) playTone("tap");
+        });
+
+        const helpModal = document.getElementById("helpModal");
+        document.getElementById("helpOpenBtn").addEventListener("click", () => {
+          playTone("tap");
+          helpModal.classList.remove("hidden");
+        });
+        document.getElementById("helpCloseBtn").addEventListener("click", () => {
+          playTone("tap");
+          helpModal.classList.add("hidden");
+        });
+        helpModal.addEventListener("click", (e) => {
+          if (e.target === helpModal) helpModal.classList.add("hidden");
+        });
+
+        // Physical Keyboard Support
+        document.addEventListener("keydown", (e) => {
+          if (!helpModal.classList.contains("hidden")) {
+            if (e.key === "Escape" || e.key === "Enter") helpModal.classList.add("hidden");
+            return;
+          }
+          if (state.mode !== "solo") {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              nextQuestion();
+            }
+            return;
+          }
+
+          if (e.key >= "0" && e.key <= "9") {
+            const num = Number(e.key);
+            const usedSlots = new Set(state.tokens.filter(t => t.type === "digit").map(t => t.slot));
+            const availableSlot = state.digits.findIndex((d, idx) => d === num && !usedSlots.has(idx));
+            if (availableSlot !== -1) {
+              e.preventDefault();
+              addDigitSlot(availableSlot);
+            }
+          } else if (["+", "-", "*", "/", "(", ")"].includes(e.key)) {
+            e.preventDefault();
+            addOperator(e.key);
+          } else if (e.key === "Backspace") {
+            e.preventDefault();
+            backspaceToken();
+          } else if (e.key === "Escape") {
+            e.preventDefault();
+            clearTokens();
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            checkAnswer();
+          }
+        });
+
+        // Start first game
+        generateSolvablePlate();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
